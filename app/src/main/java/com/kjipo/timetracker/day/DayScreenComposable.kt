@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -94,6 +95,7 @@ fun DayScreen(dayModel: DayModel, onTaskClick: (Long) -> Unit) {
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .clipToBounds()
                 .pointerInput(isSelectionMode, totalHeight) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     // Handle zoom (pinch gesture)
