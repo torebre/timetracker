@@ -269,29 +269,31 @@ private fun MainContentScaffold(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.top_bar)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.primary
-                ), actions = {
-                    if (appState.screenShowing.value == Screens.TASKS) {
-                        IconButton(onClick = {
-                            showBottomSheet = true
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = stringResource(R.string.search)
-                            )
+            if (appState.screenShowing.value in setOf(Screens.TASKS, Screens.REPORTS)) {
+                TopAppBar(title = {},
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.primary
+                    ), actions = {
+                        if (appState.screenShowing.value == Screens.TASKS) {
+                            IconButton(onClick = {
+                                showBottomSheet = true
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = stringResource(R.string.search)
+                                )
+                            }
+                        } else if (appState.screenShowing.value == Screens.REPORTS) {
+                            Button(onClick = {
+                                showTagSelection = true
+                            }) { Text(stringResource(R.string.tags)) }
                         }
-                    } else if (appState.screenShowing.value == Screens.REPORTS) {
-                        Button(onClick = {
-                            showTagSelection = true
-                        }) { Text(stringResource(R.string.tags)) }
-                    }
-                })
+                    })
+            }
         },
         bottomBar = {
-            TimeTrackerBottomBar(appState::navigateToScreen)
+            TimeTrackerBottomBar(appState.screenShowing.value, appState::navigateToScreen)
         },
         floatingActionButton = {
             AddTaskButton(appState.screenShowing,
@@ -660,35 +662,35 @@ private fun GoToTimeEntryScreen(
 
 @Composable
 fun TimeTrackerBottomBar(
+    currentScreen: Screens?,
     navigateToRoute: (String) -> Unit,
 ) {
-    Row {
-        Button(modifier = Modifier.padding(start = 5.dp), onClick = {
-            navigateToRoute(Screens.TASKS.name)
-        }) {
-            Text("Tasks")
-        }
+    val bottomBarScreens = listOf(Screens.TASKS, Screens.DAY, Screens.WEEKVIEW)
+    val labels = mapOf(Screens.TASKS to "Tasks", Screens.DAY to "Day", Screens.WEEKVIEW to "Week")
 
-        Button(modifier = Modifier.padding(start = 5.dp), onClick = {
-            navigateToRoute(Screens.REPORTS.name)
-        }) {
-            Text("Reports")
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center
+    ) {
+        bottomBarScreens.forEach { screen ->
+            val isSelected = screen == currentScreen
+            if (isSelected) {
+                Button(
+                    modifier = Modifier.padding(horizontal = 5.dp),
+                    onClick = { navigateToRoute(screen.name) }
+                ) {
+                    Text(labels[screen] ?: screen.name)
+                }
+            } else {
+                OutlinedButton(
+                    modifier = Modifier.padding(horizontal = 5.dp),
+                    onClick = { navigateToRoute(screen.name) }
+                ) {
+                    Text(labels[screen] ?: screen.name)
+                }
+            }
         }
-
-        Button(modifier = Modifier.padding(start = 5.dp), onClick = {
-            navigateToRoute(Screens.DAY.name)
-        }) {
-            Text("Day")
-        }
-
-        Button(modifier = Modifier.padding(start = 5.dp), onClick = {
-            navigateToRoute(Screens.WEEKVIEW.name)
-        }) {
-            Text("Week")
-        }
-
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
