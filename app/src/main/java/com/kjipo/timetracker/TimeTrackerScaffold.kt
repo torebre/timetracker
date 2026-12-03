@@ -31,6 +31,8 @@ import androidx.navigation.*
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.kjipo.timetracker.export.ExportScreen
+import com.kjipo.timetracker.projectoverview.ProjectOverviewModel
+import com.kjipo.timetracker.projectoverview.ProjectOverviewScreen
 import com.kjipo.timetracker.reports.ProjectReportModel
 import com.kjipo.timetracker.reports.ProjectReportScreen
 import com.kjipo.timetracker.reports.ReportScreen
@@ -83,6 +85,7 @@ fun TimeTrackerScaffold(
         Screens.REPORTS,
         Screens.SPRINT_REPORT,
         Screens.PROJECT_REPORT,
+        Screens.PROJECT_OVERVIEW,
         Screens.WEEK_OVERVIEW,
         Screens.SPRINTS,
         Screens.EXPORT,
@@ -252,6 +255,10 @@ private fun MainContentScaffold(
         factory = ProjectReportModel.provideFactory(appContainer.taskRepository)
     )
 
+    val projectOverviewModel: ProjectOverviewModel = viewModel(
+        factory = ProjectOverviewModel.provideFactory(appContainer.taskRepository)
+    )
+
     val weekViewModel: WeekViewModel = viewModel(
         factory = WeekViewModel.provideFactory(appContainer.taskRepository)
     )
@@ -312,6 +319,7 @@ private fun MainContentScaffold(
             dayModel,
             sprintReportModel,
             projectReportModel,
+            projectOverviewModel,
             sprintsViewModel,
             weekViewModel,
             weekOverviewViewModel
@@ -364,6 +372,7 @@ private fun SetupNavHost(
     dayModel: DayModel,
     sprintReportModel: SprintReportModel,
     projectReportModel: ProjectReportModel,
+    projectOverviewModel: ProjectOverviewModel,
     sprintsViewModel: SprintsViewModel,
     weekViewModel: WeekViewModel,
     weekOverviewViewModel: WeekOverviewViewModel
@@ -389,6 +398,10 @@ private fun SetupNavHost(
 
         composable(Screens.PROJECT_REPORT.name) {
             ProjectReportScreen(projectReportModel)
+        }
+
+        composable(Screens.PROJECT_OVERVIEW.name) {
+            ProjectOverviewScreen(projectOverviewModel)
         }
 
         composable(Screens.SPRINTS.name) {

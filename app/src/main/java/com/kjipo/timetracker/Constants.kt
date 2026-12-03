@@ -18,6 +18,7 @@ enum class Screens {
     WEEKVIEW,
     SPRINT_REPORT,
     PROJECT_REPORT,
+    PROJECT_OVERVIEW,
     WEEK_OVERVIEW,
     SPRINTS,
     SPRINT_EDIT

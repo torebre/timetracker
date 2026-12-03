@@ -15,6 +15,7 @@
     <string name="week_overview">Week overview</string>
     <string name="sprint_report">Sprint report</string>
     <string name="project_report">Project report</string>
+    <string name="project_overview">Project overview</string>
     <string name="sprints">Sprints</string>
     <string name="sprint_edit">Sprint edit</string>
     <string name="setup_test_data">Setup test data</string>
