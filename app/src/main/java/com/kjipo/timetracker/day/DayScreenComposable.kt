@@ -90,6 +90,16 @@ fun DayScreen(dayModel: DayModel, onTaskClick: (Long) -> Unit) {
             Button(onClick = { dayModel.goToNextDay() }) { Text(">") }
         }
 
+        val hours = uiState.totalMinutesForDay / 60
+        val minutes = uiState.totalMinutesForDay % 60
+        Text(
+            text = "%02d:%02d".format(hours, minutes),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(bottom = 4.dp)
+        )
+
         Box(
             contentAlignment = Alignment.TopStart,
             modifier = Modifier

@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 class DayModel(private val taskRepository: TaskRepository) : ViewModel() {
 
@@ -45,11 +46,17 @@ class DayModel(private val taskRepository: TaskRepository) : ViewModel() {
                 null
             }
         }
-        DayUiState(date, tasksForDay, tasks.map { it.task })
+        val totalMinutes = computeTotalMinutesForDay(
+            tasksForDay.flatMap { it.timeEntries },
+            startOfDay,
+            endOfDay
+        )
+
+        DayUiState(date, tasksForDay, tasks.map { it.task }, totalMinutes)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
-        DayUiState(LocalDate.now(), emptyList(), emptyList())
+        DayUiState(LocalDate.now(), emptyList(), emptyList(), 0L)
     )
 
     fun goToPreviousDay() {
@@ -67,6 +74,20 @@ class DayModel(private val taskRepository: TaskRepository) : ViewModel() {
     }
 
     companion object {
+        fun computeTotalMinutesForDay(
+            entries: List<TimeEntry>,
+            startOfDay: Instant,
+            endOfDay: Instant,
+            now: Instant = Instant.now()
+        ): Long {
+            return entries.sumOf { entry ->
+                val effectiveStart = if (entry.start.isBefore(startOfDay)) startOfDay else entry.start
+                val effectiveEnd = entry.stop?.let { if (it.isAfter(endOfDay)) endOfDay else it }
+                    ?: if (now.isAfter(endOfDay)) endOfDay else now
+                ChronoUnit.MINUTES.between(effectiveStart, effectiveEnd).coerceAtLeast(0)
+            }
+        }
+
         fun provideFactory(
             taskRepository: TaskRepository
         ): ViewModelProvider.Factory =
@@ -82,5 +103,6 @@ class DayModel(private val taskRepository: TaskRepository) : ViewModel() {
 data class DayUiState(
     val date: LocalDate,
     val tasks: List<TaskWithTimeEntries>,
-    val allTasks: List<Task>
+    val allTasks: List<Task>,
+    val totalMinutesForDay: Long = 0L
 )
